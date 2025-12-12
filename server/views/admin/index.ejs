@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Toko - Pembelian Produk</title>
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      tailwind.config = {
+        darkMode: ['class'],
+        theme: {
+          extend: {
+            colors: {
+              border: 'hsl(var(--border))',
+              input: 'hsl(var(--input))',
+              ring: 'hsl(var(--ring))',
+              background: 'hsl(var(--background))',
+              foreground: 'hsl(var(--foreground))',
+              primary: {
+                DEFAULT: 'hsl(var(--primary))',
+                foreground: 'hsl(var(--primary-foreground))'
+              },
+              secondary: {
+                DEFAULT: 'hsl(var(--secondary))',
+                foreground: 'hsl(var(--secondary-foreground))'
+              },
+              destructive: {
+                DEFAULT: 'hsl(var(--destructive))',
+                foreground: 'hsl(var(--destructive-foreground))'
+              },
+              muted: {
+                DEFAULT: 'hsl(var(--muted))',
+                foreground: 'hsl(var(--muted-foreground))'
+              },
+              accent: {
+                DEFAULT: 'hsl(var(--accent))',
+                foreground: 'hsl(var(--accent-foreground))'
+              },
+              popover: {
+                DEFAULT: 'hsl(var(--popover))',
+                foreground: 'hsl(var(--popover-foreground))'
+              },
+              card: {
+                DEFAULT: 'hsl(var(--card))',
+                foreground: 'hsl(var(--card-foreground))'
+              }
+            },
+            borderRadius: {
+              lg: 'var(--radius)',
+              md: 'calc(var(--radius) - 2px)',
+              sm: 'calc(var(--radius) - 4px)'
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      :root {
+        --background: 0 0% 100%;
+        --foreground: 222.2 84% 4.9%;
+
+        --card: 0 0% 100%;
+        --card-foreground: 222.2 84% 4.9%;
+
+        --popover: 0 0% 100%;
+        --popover-foreground: 222.2 84% 4.9%;
+
+        --primary: 222.2 47.4% 11.2%;
+        --primary-foreground: 210 40% 98%;
+
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222.2 47.4% 11.2%;
+
+        --muted: 210 40% 96.1%;
+        --muted-foreground: 215.4 16.3% 46.9%;
+
+        --accent: 210 40% 96.1%;
+        --accent-foreground: 222.2 47.4% 11.2%;
+
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 210 40% 98%;
+
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
+        --ring: 222.2 84% 4.9%;
+
+        --radius: 0.5rem;
+      }
+    </style>
+  </head>
+  <body class="bg-background text-foreground min-h-screen">
+    <header
+      class="border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+    >
+      <div
+        class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4"
+      >
+        <div class="space-y-1">
+          <h1 class="text-xl font-semibold tracking-tight">
+            Admin Toko - Pembelian Produk
+          </h1>
+          <p class="text-sm text-muted-foreground">
+            Kelola stok dan riwayat pembelian produk.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl space-y-6 px-4 py-6">
+      <!-- <% if (error) { %>
+        <div
+          class="flex items-start gap-2 rounded-md border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          <span class="mt-0.5 font-medium">Error:</span>
+          <p><%= error %></p>
+        </div>
+      <% } %>
+
+      <% if (success) { %>
+        <div
+          class="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+        >
+          <span class="mt-0.5 font-medium">Sukses:</span>
+          <p><%= success %></p>
+        </div>
+      <% } %> -->
+
+      <!-- Card: Input Pembelian -->
+      <section
+        class="space-y-4 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm"
+      >
+        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-lg font-semibold leading-none tracking-tight">
+              Input Pembelian
+            </h2>
+            <p class="text-sm text-muted-foreground">
+              Pilih produk dan jumlah yang dibeli.
+            </p>
+          </div>
+        </div>
+
+        <form
+          action="/admin/purchases"
+          method="POST"
+          class="grid gap-4 md:grid-cols-[minmax(0,2fr),minmax(0,1fr),auto] md:items-end"
+        >
+          <div class="space-y-1">
+            <label
+              for="product_id"
+              class="text-sm font-medium leading-none text-foreground"
+            >
+              Produk
+            </label>
+            <select
+              name="product_id"
+              id="product_id"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <option value="">-- Pilih Produk --</option>
+              <% products.forEach(function (product) { %>
+                <option value="<%= product.id %>">
+                  <%= product.name %> (Stok: <%= product.stock %>)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label
+              for="quantity"
+              class="text-sm font-medium leading-none text-foreground"
+            >
+              Jumlah
+            </label>
+            <input
+              type="number"
+              id="quantity"
+              name="quantity"
+              min="1"
+              required
+              class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            />
+          </div>
+
+          <div class="flex md:justify-end">
+            <button
+              type="submit"
+              class="inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Simpan Pembelian
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Card: Daftar Produk & Stok -->
+      <section
+        class="space-y-4 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm"
+      >
+        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-lg font-semibold leading-none tracking-tight">
+              Daftar Produk &amp; Stok
+            </h2>
+            <p class="text-sm text-muted-foreground">
+              Data master produk beserta stok terkini.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-border">
+          <div class="relative w-full overflow-auto">
+            <table class="w-full caption-bottom text-sm">
+              <thead class="[&_tr]:border-b">
+                <tr class="border-b bg-muted/50 hover:bg-muted/50">
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    ID
+                  </th>
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Nama Produk
+                  </th>
+                  <th
+                    class="h-10 px-4 text-right align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Harga (Rp)
+                  </th>
+                  <th
+                    class="h-10 px-4 text-right align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Stok Tersedia
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="[&_tr:last-child]:border-0">
+                <% if (products.length === 0) { %>
+                  <tr class="border-b transition-colors hover:bg-muted/50">
+                    <td
+                      colspan="4"
+                      class="h-12 px-4 text-center align-middle text-sm text-muted-foreground"
+                    >
+                      Belum ada data produk.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <% products.forEach(function (product) { %>
+                    <tr class="border-b transition-colors hover:bg-muted/50">
+                      <td class="h-12 px-4 align-middle text-xs text-muted-foreground">
+                        <%= product.id %>
+                      </td>
+                      <td class="h-12 px-4 align-middle text-sm font-medium">
+                        <%= product.name %>
+                      </td>
+                      <td class="h-12 px-4 text-right align-middle text-sm">
+                        <%= product.price %>
+                      </td>
+                      <td class="h-12 px-4 text-right align-middle text-sm">
+                        <%= product.stock %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card: Daftar Pembelian -->
+      <section
+        class="space-y-4 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm"
+      >
+        <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 class="text-lg font-semibold leading-none tracking-tight">
+              Daftar Pembelian
+            </h2>
+            <p class="text-sm text-muted-foreground">
+              Riwayat pembelian dan statusnya.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-border">
+          <div class="relative w-full overflow-auto">
+            <table class="w-full caption-bottom text-sm">
+              <thead class="[&_tr]:border-b">
+                <tr class="border-b bg-muted/50 hover:bg-muted/50">
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    ID
+                  </th>
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Produk
+                  </th>
+                  <th
+                    class="h-10 px-4 text-right align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Jumlah
+                  </th>
+                  <th
+                    class="h-10 px-4 text-right align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Total Harga (Rp)
+                  </th>
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Status
+                  </th>
+                  <th
+                    class="h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Dibuat
+                  </th>
+                  <th
+                    class="h-10 px-4 text-right align-middle text-xs font-medium text-muted-foreground"
+                  >
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="[&_tr:last-child]:border-0">
+                <% if (purchases.length === 0) { %>
+                  <tr class="border-b transition-colors hover:bg-muted/50">
+                    <td
+                      colspan="7"
+                      class="h-12 px-4 text-center align-middle text-sm text-muted-foreground"
+                    >
+                      Belum ada data pembelian.
+                    </td>
+                  </tr>
+                <% } else { %>
+                  <% purchases.forEach(function (purchase) { %>
+                    <tr class="border-b transition-colors hover:bg-muted/50">
+                      <td class="h-12 px-4 align-middle text-xs text-muted-foreground">
+                        <%= purchase.id %>
+                      </td>
+                      <td class="h-12 px-4 align-middle text-sm font-medium">
+                        <%= purchase.product_name %>
+                      </td>
+                      <td class="h-12 px-4 text-right align-middle text-sm">
+                        <%= purchase.quantity %>
+                      </td>
+                      <td class="h-12 px-4 text-right align-middle text-sm">
+                        <%= purchase.total_price %>
+                      </td>
+                      <td class="h-12 px-4 align-middle text-sm">
+                        <% if (purchase.status === 'CONFIRMED') { %>
+                          <span
+                            class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700"
+                          >
+                            CONFIRMED
+                          </span>
+                        <% } else { %>
+                          <span
+                            class="inline-flex items-center rounded-full border border-muted bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                          >
+                            CANCELLED
+                          </span>
+                        <% } %>
+                      </td>
+                      <td class="h-12 px-4 align-middle text-xs text-muted-foreground">
+                        <%= purchase.created_at %>
+                      </td>
+                      <td class="h-12 px-4 text-right align-middle text-sm">
+                        <% if (purchase.status === 'CONFIRMED') { %>
+                          <form
+                            action="/admin/purchases/<%= purchase.id %>/cancel"
+                            method="POST"
+                            class="inline-flex"
+                            data-confirm="cancel"
+                          >
+                            <button
+                              type="submit"
+                              class="inline-flex h-8 items-center justify-center rounded-md bg-destructive px-3 py-1 text-xs font-medium text-destructive-foreground shadow hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            >
+                              Batalkan
+                            </button>
+                          </form>
+                        <% } else { %>
+                          <span class="text-xs text-muted-foreground">
+                            Sudah dibatalkan
+                          </span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const errorMessage = <%- JSON.stringify(error || "") %>;
+        const successMessage = <%- JSON.stringify(success || "") %>;
+
+        if (errorMessage) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: errorMessage
+          });
+        }
+
+        if (successMessage) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil',
+            text: successMessage
+          });
+        }
+
+        document
+          .querySelectorAll('form[data-confirm="cancel"]')
+          .forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+              event.preventDefault();
+
+              Swal.fire({
+                title: 'Batalkan pembelian?',
+                text: 'Tindakan ini akan mengembalikan stok produk.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, batalkan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#6b7280'
+              }).then(function (result) {
+                if (result.isConfirmed) {
+                  form.submit();
+                }
+              });
+            });
+          });
+      });
+    </script>
+  </body>
+  </html>
